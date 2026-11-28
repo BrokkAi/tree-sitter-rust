@@ -4309,12 +4309,8 @@
                           "value": "_"
                         },
                         {
-                          "type": "PREC_DYNAMIC",
-                          "value": 1,
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_type"
-                          }
+                          "type": "SYMBOL",
+                          "name": "_type"
                         }
                       ]
                     }
@@ -4364,12 +4360,8 @@
                                 "value": "_"
                               },
                               {
-                                "type": "PREC_DYNAMIC",
-                                "value": 1,
-                                "content": {
-                                  "type": "SYMBOL",
-                                  "name": "_type"
-                                }
+                                "type": "SYMBOL",
+                                "name": "_type"
                               }
                             ]
                           }

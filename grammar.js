@@ -738,7 +738,7 @@ export default grammar({
           $.self_parameter,
           $.variadic_parameter,
           '_',
-          prec.dynamic(1, $._type),
+          $._type,
         ))),
       optional(','),
       ')',
