@@ -91,3 +91,64 @@ fn f() {
         (closure_expression
           (closure_parameters)
           (integer_literal))))))
+
+==================
+Closure precedence and rejected comma
+==================
+fn f() {
+  f(|x,| x, |y| y);
+  let n = |x,||y| x;
+  let n = a || |x,| x;
+}
+---
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (call_expression
+          (identifier)
+          (arguments
+            (closure_expression
+              (closure_parameters
+                (identifier))
+              (identifier))
+            (closure_expression
+              (closure_parameters
+                (identifier))
+              (identifier)))))
+      (let_declaration
+        (identifier)
+        (closure_expression
+          (closure_parameters
+            (identifier))
+          (closure_expression
+            (closure_parameters
+              (identifier))
+            (identifier))))
+      (let_declaration
+        (identifier)
+        (binary_expression
+          (identifier)
+          (closure_expression
+            (closure_parameters
+              (identifier))
+            (identifier)))))))
+
+==================
+Reject closure comma without parameters
+==================
+fn f() { let n = |,| 1; }
+---
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (closure_expression
+          (closure_parameters (ERROR))
+          (integer_literal))))))
