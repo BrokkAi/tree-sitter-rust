@@ -105,6 +105,7 @@ export default grammar({
   ],
 
   conflicts: $ => [
+    [$.reference_type, $._pattern],
     // Local ambiguity due to anonymous types:
     // See https://internals.rust-lang.org/t/pre-rfc-deprecating-anonymous-parameters/3710
     [$._type, $._pattern],
@@ -962,7 +963,7 @@ export default grammar({
       '&',
       optional($.lifetime),
       optional($.mutable_specifier),
-      field('type', $._type),
+      field('type', choice($._type, alias('_', $.type_identifier))),
     ),
 
     pointer_type: $ => seq(
@@ -1422,9 +1423,12 @@ export default grammar({
 
     closure_parameters: $ => seq(
       '|',
-      sepBy(',', choice(
-        $._pattern,
-        $.parameter,
+      optional(seq(
+        sepBy1(',', choice(
+          $._pattern,
+          $.parameter,
+        )),
+        optional(','),
       )),
       '|',
     ),
