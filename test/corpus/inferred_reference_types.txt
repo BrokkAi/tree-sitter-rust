@@ -1,0 +1,120 @@
+==================
+Inferred references in function types and reference patterns
+==================
+
+fn identity(_: &u8) -> u8 { 1 }
+fn main() {
+    let p: fn(&_) -> &_ = identity;
+    let q: Box<dyn Fn(&_, &mut _, &'a _) -> u8> = todo!();
+    let a: fn(&&_, Vec<&_>, &Option<_>) = todo!();
+    let c = |&x| x;
+    let d = |&_| ();
+    let &x = y;
+    match y { &_ => () }
+}
+fn f(&x: &u8, &_: &u8) {}
+
+---
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters
+      (parameter
+        (reference_type
+          (primitive_type))))
+    (primitive_type)
+    (block
+      (integer_literal)))
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (function_type
+          (parameters
+            (reference_type
+              (type_identifier)))
+          (reference_type
+            (type_identifier)))
+        (identifier))
+      (let_declaration
+        (identifier)
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (dynamic_type
+              (function_type
+                (type_identifier)
+                (parameters
+                  (reference_type
+                    (type_identifier))
+                  (reference_type
+                    (mutable_specifier)
+                    (type_identifier))
+                  (reference_type
+                    (lifetime
+                      (identifier))
+                    (type_identifier)))
+                (primitive_type)))))
+        (macro_invocation
+          (identifier)
+          (token_tree)))
+      (let_declaration
+        (identifier)
+        (function_type
+          (parameters
+            (reference_type
+              (reference_type
+                (type_identifier)))
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (reference_type
+                  (type_identifier))))
+            (reference_type
+              (generic_type
+                (type_identifier)
+                (type_arguments)))))
+        (macro_invocation
+          (identifier)
+          (token_tree)))
+      (let_declaration
+        (identifier)
+        (closure_expression
+          (closure_parameters
+            (reference_pattern
+              (identifier)))
+          (identifier)))
+      (let_declaration
+        (identifier)
+        (closure_expression
+          (closure_parameters
+            (reference_pattern))
+          (unit_expression)))
+      (let_declaration
+        (reference_pattern
+          (identifier))
+        (identifier))
+      (expression_statement
+        (match_expression
+          (identifier)
+          (match_block
+            (match_arm
+              (match_pattern
+                (reference_pattern))
+              (unit_expression)))))))
+  (function_item
+    (identifier)
+    (parameters
+      (parameter
+        (reference_pattern
+          (identifier))
+        (reference_type
+          (primitive_type)))
+      (parameter
+        (reference_pattern)
+        (reference_type
+          (primitive_type))))
+    (block)))

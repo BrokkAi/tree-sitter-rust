@@ -4309,8 +4309,12 @@
                           "value": "_"
                         },
                         {
-                          "type": "SYMBOL",
-                          "name": "_type"
+                          "type": "PREC_DYNAMIC",
+                          "value": 1,
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_type"
+                          }
                         }
                       ]
                     }
@@ -4360,8 +4364,12 @@
                                 "value": "_"
                               },
                               {
-                                "type": "SYMBOL",
-                                "name": "_type"
+                                "type": "PREC_DYNAMIC",
+                                "value": 1,
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "_type"
+                                }
                               }
                             ]
                           }
@@ -5708,8 +5716,22 @@
           "type": "FIELD",
           "name": "type",
           "content": {
-            "type": "SYMBOL",
-            "name": "_type"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_type"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "STRING",
+                  "value": "_"
+                },
+                "named": true,
+                "value": "type_identifier"
+              }
+            ]
           }
         }
       ]
@@ -10502,6 +10524,10 @@
     }
   ],
   "conflicts": [
+    [
+      "reference_type",
+      "_pattern"
+    ],
     [
       "_type",
       "_pattern"
