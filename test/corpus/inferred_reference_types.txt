@@ -118,3 +118,87 @@ fn f(&x: &u8, &_: &u8) {}
         (reference_type
           (primitive_type))))
     (block)))
+
+==================
+Inferred references and structured reference patterns
+==================
+trait T { fn f(&_); }
+fn f(Foo(&x, &_): Foo, Some(&_): Option<&u8>) {}
+type A = fn(&'a mut _);
+type B = fn(#[a] &_);
+type C = fn(&_, ...);
+---
+
+(source_file
+  (trait_item
+    (type_identifier)
+    (declaration_list
+      (function_signature_item
+        (identifier)
+        (parameters
+          (reference_type
+            (type_identifier))))))
+  (function_item
+    (identifier)
+    (parameters
+      (parameter
+        (tuple_struct_pattern
+          (identifier)
+          (reference_pattern
+            (identifier))
+          (reference_pattern))
+        (type_identifier))
+      (parameter
+        (tuple_struct_pattern
+          (identifier)
+          (reference_pattern))
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (reference_type
+              (primitive_type))))))
+    (block))
+  (type_item
+    (type_identifier)
+    (function_type
+      (parameters
+        (reference_type
+          (lifetime
+            (identifier))
+          (mutable_specifier)
+          (type_identifier)))))
+  (type_item
+    (type_identifier)
+    (function_type
+      (parameters
+        (attributes
+          (attribute_item
+            (attribute
+              (identifier))))
+        (reference_type
+          (type_identifier)))))
+  (type_item
+    (type_identifier)
+    (function_type
+      (parameters
+        (reference_type
+          (type_identifier))
+        (variadic_parameter)))))
+
+==================
+Known unfixed nested inferred reference types
+==================
+type A = fn(&[_]);
+type B = fn(&(_, u8));
+---
+(source_file
+  (type_item
+    (type_identifier)
+    (function_type
+      (parameters
+        (ERROR (reference_pattern (slice_pattern))))))
+  (type_item
+    (type_identifier)
+    (function_type
+      (parameters
+        (ERROR (reference_pattern (tuple_pattern (identifier))))))))
