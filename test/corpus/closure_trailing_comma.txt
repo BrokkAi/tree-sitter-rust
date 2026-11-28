@@ -1,0 +1,93 @@
+==================
+Closure parameters and trailing commas
+==================
+fn f() {
+  let a = |u: &u8, n: &u8,| {};
+  let b = |n: &mut dyn FnMut(&u8),| {};
+  let c = || {};
+  let d = |x| x;
+  let e = |x, y| x;
+  let f = |&x| x;
+  let g = |(a, b)| a;
+  let h = move |x,| x;
+  let i = || 1;
+}
+---
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (closure_expression
+          (closure_parameters
+            (parameter
+              (identifier)
+              (reference_type
+                (primitive_type)))
+            (parameter
+              (identifier)
+              (reference_type
+                (primitive_type))))
+          (block)))
+      (let_declaration
+        (identifier)
+        (closure_expression
+          (closure_parameters
+            (parameter
+              (identifier)
+              (reference_type
+                (mutable_specifier)
+                (dynamic_type
+                  (function_type
+                    (type_identifier)
+                    (parameters
+                      (reference_type
+                        (primitive_type))))))))
+          (block)))
+      (let_declaration
+        (identifier)
+        (closure_expression
+          (closure_parameters)
+          (block)))
+      (let_declaration
+        (identifier)
+        (closure_expression
+          (closure_parameters
+            (identifier))
+          (identifier)))
+      (let_declaration
+        (identifier)
+        (closure_expression
+          (closure_parameters
+            (identifier)
+            (identifier))
+          (identifier)))
+      (let_declaration
+        (identifier)
+        (closure_expression
+          (closure_parameters
+            (reference_pattern
+              (identifier)))
+          (identifier)))
+      (let_declaration
+        (identifier)
+        (closure_expression
+          (closure_parameters
+            (tuple_pattern
+              (identifier)
+              (identifier)))
+          (identifier)))
+      (let_declaration
+        (identifier)
+        (closure_expression
+          (closure_parameters
+            (identifier))
+          (identifier)))
+      (let_declaration
+        (identifier)
+        (closure_expression
+          (closure_parameters)
+          (integer_literal))))))

@@ -1423,9 +1423,12 @@ export default grammar({
 
     closure_parameters: $ => seq(
       '|',
-      sepBy(',', choice(
-        $._pattern,
-        $.parameter,
+      optional(seq(
+        sepBy1(',', choice(
+          $._pattern,
+          $.parameter,
+        )),
+        optional(','),
       )),
       '|',
     ),
