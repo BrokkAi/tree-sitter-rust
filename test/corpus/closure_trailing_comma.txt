@@ -93,7 +93,7 @@ fn f() {
           (integer_literal))))))
 
 ==================
-Closure precedence and rejected comma
+Closure precedence
 ==================
 fn f() {
   f(|x,| x, |y| y);
