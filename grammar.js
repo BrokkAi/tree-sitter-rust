@@ -80,6 +80,10 @@ export default grammar({
     $._inner_block_doc_comment_marker,
     $._block_comment_content,
     $._line_doc_content,
+    // `safe` is a contextual keyword: the scanner emits this token only when
+    // the next word shows that `safe` is an item modifier, as in `safe fn` or
+    // `safe static`. Everywhere else `safe` is an ordinary identifier.
+    $._safe_modifier,
     $._error_sentinel,
   ],
 
@@ -442,7 +446,7 @@ export default grammar({
 
     static_item: $ => seq(
       optional($.visibility_modifier),
-      optional(choice('unsafe', 'safe')),
+      optional(choice('unsafe', alias($._safe_modifier, 'safe'))),
       'static',
 
       // Not actual rust syntax, but made popular by the lazy_static crate.
@@ -504,12 +508,12 @@ export default grammar({
       ),
     ),
 
-    _item_modifiers: _ => repeat1(choice(
+    _item_modifiers: $ => repeat1(choice(
       'async',
       'default',
       'const',
       'unsafe',
-      'safe',
+      alias($._safe_modifier, 'safe'),
     )),
 
     where_clause: $ => prec.right(seq(

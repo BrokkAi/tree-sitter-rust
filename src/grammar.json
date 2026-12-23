@@ -2312,7 +2312,12 @@
                   "value": "unsafe"
                 },
                 {
-                  "type": "STRING",
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_safe_modifier"
+                  },
+                  "named": false,
                   "value": "safe"
                 }
               ]
@@ -2768,7 +2773,12 @@
             "value": "unsafe"
           },
           {
-            "type": "STRING",
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_safe_modifier"
+            },
+            "named": false,
             "value": "safe"
           }
         ]
@@ -10611,6 +10621,10 @@
     {
       "type": "SYMBOL",
       "name": "_line_doc_content"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_safe_modifier"
     },
     {
       "type": "SYMBOL",
