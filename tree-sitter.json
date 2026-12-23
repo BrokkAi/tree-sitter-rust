@@ -22,7 +22,7 @@
     }
   ],
   "metadata": {
-    "version": "0.24.8",
+    "version": "0.24.9",
     "license": "MIT",
     "description": "Brokk-maintained Tree-sitter grammar for Rust",
     "authors": [
