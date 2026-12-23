@@ -1,0 +1,521 @@
+==================
+Macros named safe
+==================
+fn g() { safe!(1); }
+safe!{ a }
+mod m { safe! { a } }
+fn h() { let x = safe![1]; }
+macro_rules! safe { () => {} }
+---
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (macro_invocation
+          (identifier)
+          (token_tree
+            (integer_literal))))))
+  (macro_invocation
+    (identifier)
+    (token_tree
+      (identifier)))
+  (mod_item
+    (identifier)
+    (declaration_list
+      (macro_invocation
+        (identifier)
+        (token_tree
+          (identifier)))))
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (macro_invocation
+          (identifier)
+          (token_tree
+            (integer_literal))))))
+  (macro_definition
+    (identifier)
+    (macro_rule
+      (token_tree_pattern)
+      (token_tree))))
+
+==================
+Variables, functions and parameters named safe
+==================
+fn g() { let safe = 1; h(safe); safe(); }
+fn p(safe: &str) {}
+fn q(x: u8, safe: &str, mut safe: u8) {}
+fn r() { |safe| safe; safe::<u8>(); safe; safe }
+const safe: u8 = 1;
+---
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (integer_literal))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (arguments
+            (identifier))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (arguments)))))
+  (function_item
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (reference_type
+          (primitive_type))))
+    (block))
+  (function_item
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (primitive_type))
+      (parameter
+        (identifier)
+        (reference_type
+          (primitive_type)))
+      (parameter
+        (mutable_specifier)
+        (identifier)
+        (primitive_type)))
+    (block))
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (closure_expression
+          (closure_parameters
+            (identifier))
+          (identifier)))
+      (expression_statement
+        (call_expression
+          (generic_function
+            (identifier)
+            (type_arguments
+              (primitive_type)))
+          (arguments)))
+      (expression_statement
+        (identifier))
+      (identifier)))
+  (const_item
+    (identifier)
+    (primitive_type)
+    (integer_literal)))
+
+==================
+Types named safe
+==================
+fn f(x: safe) -> safe<u8> {}
+impl safe for safe {}
+---
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_identifier)))
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (primitive_type)))
+    (block))
+  (impl_item
+    (type_identifier)
+    (type_identifier)
+    (declaration_list)))
+
+==================
+Captured patterns named safe
+==================
+fn f() {
+  let safe @ 1..=2 = x;
+  match x { safe @ Some(_) => () }
+}
+---
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (captured_pattern
+          (identifier)
+          (range_pattern
+            (integer_literal)
+            (integer_literal)))
+        (identifier))
+      (expression_statement
+        (match_expression
+          (identifier)
+          (match_block
+            (match_arm
+              (match_pattern
+                (captured_pattern
+                  (identifier)
+                  (tuple_struct_pattern
+                    (identifier))))
+              (unit_expression))))))))
+
+==================
+Generic functions named safe
+==================
+fn f() {
+  let x = safe::<u8>();
+  match x { safe::<u8> => () }
+}
+---
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (call_expression
+          (generic_function
+            (identifier)
+            (type_arguments
+              (primitive_type)))
+          (arguments)))
+      (expression_statement
+        (match_expression
+          (identifier)
+          (match_block
+            (match_arm
+              (match_pattern
+                (generic_pattern
+                  (identifier)
+                  (type_arguments
+                    (primitive_type))))
+              (unit_expression))))))))
+
+==================
+Struct expressions named safe
+==================
+fn f() {
+  let x = safe { a: 1 };
+  g(safe { a: 1 });
+  return safe { a: 1 };
+}
+---
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (struct_expression
+          (type_identifier)
+          (field_initializer_list
+            (field_initializer
+              (field_identifier)
+              (integer_literal)))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (arguments
+            (struct_expression
+              (type_identifier)
+              (field_initializer_list
+                (field_initializer
+                  (field_identifier)
+                  (integer_literal)))))))
+      (expression_statement
+        (return_expression
+          (struct_expression
+            (type_identifier)
+            (field_initializer_list
+              (field_initializer
+                (field_identifier)
+                (integer_literal)))))))))
+
+==================
+Tuple struct and struct patterns named safe
+==================
+fn f() {
+  let safe(a) = x;
+  let safe { a } = x;
+  match x { safe(a) => (), safe { b } => () }
+  if let safe { a, .. } = x {}
+}
+---
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (tuple_struct_pattern
+          (identifier)
+          (identifier))
+        (identifier))
+      (let_declaration
+        (struct_pattern
+          (type_identifier)
+          (field_pattern
+            (shorthand_field_identifier)))
+        (identifier))
+      (expression_statement
+        (match_expression
+          (identifier)
+          (match_block
+            (match_arm
+              (match_pattern
+                (tuple_struct_pattern
+                  (identifier)
+                  (identifier)))
+              (unit_expression))
+            (match_arm
+              (match_pattern
+                (struct_pattern
+                  (type_identifier)
+                  (field_pattern
+                    (shorthand_field_identifier))))
+              (unit_expression)))))
+      (expression_statement
+        (if_expression
+          (let_condition
+            (struct_pattern
+              (type_identifier)
+              (field_pattern
+                (shorthand_field_identifier))
+              (remaining_field_pattern))
+            (identifier))
+          (block))))))
+
+==================
+Safe modifiers in extern blocks
+==================
+unsafe extern "C" {
+  safe fn a();
+  pub safe fn b(x: f64) -> f64;
+  safe static C: u8;
+  pub safe static D: u8;
+}
+---
+
+(source_file
+  (foreign_mod_item
+    (extern_modifier
+      (string_literal
+        (string_content)))
+    (declaration_list
+      (function_signature_item
+        (function_modifiers)
+        (identifier)
+        (parameters))
+      (function_signature_item
+        (visibility_modifier)
+        (function_modifiers)
+        (identifier)
+        (parameters
+          (parameter
+            (identifier)
+            (primitive_type)))
+        (primitive_type))
+      (static_item
+        (identifier)
+        (primitive_type))
+      (static_item
+        (visibility_modifier)
+        (identifier)
+        (primitive_type)))))
+
+==================
+Safe modifiers at other item positions
+==================
+safe fn a() {}
+safe static B: u8 = 1;
+safe extern "C" fn c() {}
+const safe fn d() {}
+impl S { safe fn e() {} }
+trait T { safe fn f(); }
+fn g() {
+  safe;
+  safe fn h() {}
+  safe static I: u8 = 1;
+}
+---
+
+(source_file
+  (function_item
+    (function_modifiers)
+    (identifier)
+    (parameters)
+    (block))
+  (static_item
+    (identifier)
+    (primitive_type)
+    (integer_literal))
+  (function_item
+    (function_modifiers
+      (extern_modifier
+        (string_literal
+          (string_content))))
+    (identifier)
+    (parameters)
+    (block))
+  (function_item
+    (function_modifiers)
+    (identifier)
+    (parameters)
+    (block))
+  (impl_item
+    (type_identifier)
+    (declaration_list
+      (function_item
+        (function_modifiers)
+        (identifier)
+        (parameters)
+        (block))))
+  (trait_item
+    (type_identifier)
+    (declaration_list
+      (function_signature_item
+        (function_modifiers)
+        (identifier)
+        (parameters))))
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (identifier))
+      (function_item
+        (function_modifiers)
+        (identifier)
+        (parameters)
+        (block))
+      (static_item
+        (identifier)
+        (primitive_type)
+        (integer_literal)))))
+
+==================
+Safe modifiers separated by comments
+==================
+safe /* a /* nested */ b */ fn a() {}
+safe // line
+  static B: u8 = 1;
+fn c() { safe / 2; safe /* not a modifier */ (); }
+---
+
+(source_file
+  (function_item
+    (function_modifiers)
+    (block_comment)
+    (identifier)
+    (parameters)
+    (block))
+  (static_item
+    (line_comment)
+    (identifier)
+    (primitive_type)
+    (integer_literal))
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (binary_expression
+          (identifier)
+          (integer_literal)))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (block_comment)
+          (arguments))))))
+
+==================
+Safe function types
+==================
+type A = safe fn();
+type B = safe extern "C" fn(u8) -> u8;
+fn f(x: safe fn()) {}
+---
+
+(source_file
+  (type_item
+    (type_identifier)
+    (function_type
+      (function_modifiers)
+      (parameters)))
+  (type_item
+    (type_identifier)
+    (function_type
+      (function_modifiers
+        (extern_modifier
+          (string_literal
+            (string_content))))
+      (parameters
+        (primitive_type))
+      (primitive_type)))
+  (function_item
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (function_type
+          (function_modifiers)
+          (parameters))))
+    (block)))
+
+==================
+Safe in macro token trees
+==================
+m!(safe fn f(); safe static X: u8; safe);
+macro_rules! n { (safe fn $x:ident) => { safe fn $x() {} safe!(1); } }
+---
+
+(source_file
+  (expression_statement
+    (macro_invocation
+      (identifier)
+      (token_tree
+        (identifier)
+        (identifier)
+        (token_tree)
+        (identifier)
+        (identifier)
+        (primitive_type)
+        (identifier))))
+  (macro_definition
+    (identifier)
+    (macro_rule
+      (token_tree_pattern
+        (identifier)
+        (token_binding_pattern
+          (metavariable)
+          (fragment_specifier)))
+      (token_tree
+        (identifier)
+        (metavariable)
+        (token_tree)
+        (token_tree)
+        (identifier)
+        (token_tree
+          (integer_literal))))))

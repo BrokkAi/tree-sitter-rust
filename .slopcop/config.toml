@@ -1,0 +1,4 @@
+[check]
+# Generated from grammar.js by `tree-sitter generate`. A regenerated parser is
+# larger than the hosted check accepts, and CI verifies that it matches.
+exclude = ["/src/parser.c"]

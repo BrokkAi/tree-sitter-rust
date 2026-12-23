@@ -1,6 +1,7 @@
 #include "tree_sitter/alloc.h"
 #include "tree_sitter/parser.h"
 
+#include <string.h>
 #include <wctype.h>
 
 enum TokenType {
@@ -14,6 +15,7 @@ enum TokenType {
     BLOCK_INNER_DOC_MARKER,
     BLOCK_COMMENT_CONTENT,
     LINE_DOC_CONTENT,
+    SAFE_MODIFIER,
     ERROR_SENTINEL
 };
 
@@ -327,11 +329,97 @@ static inline bool process_block_comment(TSLexer *lexer, const bool *valid_symbo
     return false;
 }
 
+// Any non-ASCII character counts as part of a word, so that a longer identifier
+// is never mistaken for a keyword.
+static inline bool is_word_char(int32_t c) { return c == '_' || c >= 0x80 || (c > 0 && iswalnum((wint_t)c)); }
+
+// Advances past whitespace and comments. Returns false at a `/` that does not
+// start a comment, and at an unterminated block comment.
+static bool advance_past_trivia(TSLexer *lexer) {
+    for (;;) {
+        while (iswspace(lexer->lookahead)) {
+            advance(lexer);
+        }
+        if (lexer->lookahead != '/') {
+            return true;
+        }
+        advance(lexer);
+        if (lexer->lookahead == '/') {
+            while (!lexer->eof(lexer) && lexer->lookahead != '\n') {
+                advance(lexer);
+            }
+        } else if (lexer->lookahead == '*') {
+            advance(lexer);
+            // Rust block comments nest.
+            unsigned depth = 1;
+            while (depth > 0) {
+                if (lexer->eof(lexer)) {
+                    return false;
+                }
+                int32_t current = lexer->lookahead;
+                advance(lexer);
+                if (current == '/' && lexer->lookahead == '*') {
+                    advance(lexer);
+                    depth++;
+                } else if (current == '*' && lexer->lookahead == '/') {
+                    advance(lexer);
+                    depth--;
+                }
+            }
+        } else {
+            return false;
+        }
+    }
+}
+
+// Matches the contextual keyword `safe`, but only when the next word is one that
+// can follow it in an item or function type: `fn`, `static`, or another
+// modifier. An identifier can never be followed by one of these words outside a
+// macro token tree, where this token is not valid, so `safe` stays an identifier
+// in every other position.
+static bool scan_safe_modifier(TSLexer *lexer) {
+    for (const char *c = "safe"; *c; c++) {
+        if (lexer->lookahead != *c) {
+            return false;
+        }
+        advance(lexer);
+    }
+    if (is_word_char(lexer->lookahead)) {
+        return false;
+    }
+    // Everything after this point is lookahead only.
+    lexer->mark_end(lexer);
+    if (!advance_past_trivia(lexer)) {
+        return false;
+    }
+
+    char word[8]; // The longest word below has 7 characters.
+    unsigned length = 0;
+    while (is_word_char(lexer->lookahead)) {
+        if (length == sizeof(word) - 1 || lexer->lookahead >= 0x80) {
+            return false;
+        }
+        word[length++] = (char)lexer->lookahead;
+        advance(lexer);
+    }
+    word[length] = '\0';
+
+    static const char *const followers[] = {"fn", "static", "extern", "const", "async", "unsafe", "default", "safe"};
+    for (unsigned i = 0; i < sizeof(followers) / sizeof(followers[0]); i++) {
+        if (strcmp(word, followers[i]) == 0) {
+            lexer->result_symbol = SAFE_MODIFIER;
+            return true;
+        }
+    }
+    return false;
+}
+
 bool tree_sitter_rust_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     // The documentation states that if the lexical analysis fails for some reason
     // they will mark every state as valid and pass it to the external scanner
     // However, we can't do anything to help them recover in that case so we
-    // should just fail.
+    // should just fail. The one exception is the `safe` modifier, which its
+    // lookahead identifies reliably in any state.
     /*
       link: https://tree-sitter.github.io/tree-sitter/creating-parsers#external-scanners
       If a syntax error is encountered during regular parsing, Tree-sitter’s
@@ -346,7 +434,10 @@ bool tree_sitter_rust_external_scanner_scan(void *payload, TSLexer *lexer, const
       Tree-sitter is in error correction mode.
     */
     if (valid_symbols[ERROR_SENTINEL]) {
-        return false;
+        while (iswspace(lexer->lookahead)) {
+            skip(lexer);
+        }
+        return scan_safe_modifier(lexer);
     }
 
     Scanner *scanner = (Scanner *)payload;
@@ -392,6 +483,10 @@ bool tree_sitter_rust_external_scanner_scan(void *payload, TSLexer *lexer, const
 
     if (valid_symbols[FLOAT_LITERAL] && iswdigit(lexer->lookahead)) {
         return process_float_literal(lexer);
+    }
+
+    if (valid_symbols[SAFE_MODIFIER] && lexer->lookahead == 's') {
+        return scan_safe_modifier(lexer);
     }
 
     return false;
